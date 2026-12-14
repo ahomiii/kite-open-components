@@ -300,13 +300,15 @@ public class CosmeticRule: Rule {
     ///
     /// - Returns: what's left of the domains string or nil if the rule only has cosmetic options.
     private func parseCosmeticOptions(domains: String, version: SafariVersion) throws -> String? {
-        let startIndex = domains.utf8.index(domains.utf8.startIndex, offsetBy: 2)
-        guard let endIndex = domains.utf8.lastIndex(of: Chars.SQUARE_BRACKET_CLOSE) else {
-            throw SyntaxError.invalidModifier(message: "Invalid option format")
-        }
-
+        // Kite: the length is checked before the index is advanced (a shorter string would trap),
+        // and the closing bracket must come after the "[$" prefix (else the range is reversed).
         if domains.utf8.count < 3 || domains.utf8[safeIndex: 1] != Chars.DOLLAR {
             throw SyntaxError.invalidModifier(message: "Invalid cosmetic rule modifier")
+        }
+
+        let startIndex = domains.utf8.index(domains.utf8.startIndex, offsetBy: 2)
+        guard let endIndex = domains.utf8.lastIndex(of: Chars.SQUARE_BRACKET_CLOSE), endIndex >= startIndex else {
+            throw SyntaxError.invalidModifier(message: "Invalid option format")
         }
 
         let optionsString = String(domains[startIndex..<endIndex])

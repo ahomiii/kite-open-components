@@ -132,16 +132,24 @@ public class Puny {
                 guard let digit: Int = punycodeIndex(for: character) else {
                     return nil/// Failing on badly formatted punycode
                 }
-                i += digit * w
+                // Kite: checked arithmetic (RFC 3492 "fail on overflow"); malformed input would trap.
+                let (step, stepOverflow) = digit.multipliedReportingOverflow(by: w)
+                let (sum, sumOverflow) = i.addingReportingOverflow(step)
+                guard !stepOverflow, !sumOverflow else { return nil }
+                i = sum
                 let t: Int = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias)
                 if digit < t {
                     break
                 }
-                w *= base - t
+                let (weight, weightOverflow) = w.multipliedReportingOverflow(by: base - t)
+                guard !weightOverflow else { return nil }
+                w = weight
                 k += base
             } while !punycodeInput.isEmpty
             bias = adaptBias(i - oldI, output.count + 1, oldI == 0)
-            n += i / (output.count + 1)
+            let (code, codeOverflow) = n.addingReportingOverflow(i / (output.count + 1))
+            guard !codeOverflow else { return nil }
+            n = code
             i %= (output.count + 1)
             guard n >= 0x80, let scalar: Unicode.Scalar = UnicodeScalar(n) else {
                 return nil

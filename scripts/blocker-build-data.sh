@@ -17,7 +17,7 @@
 #   advanced.txt.lzma, advanced-cookies.txt.lzma  scriptlet / extended CSS rules
 #   scriptlets.json.lzma, extended-css.js.lzma    AdGuard Scriptlets, ExtendedCss
 #   scriptlets-ubo.json.lzma      uBlock Origin's own scriptlets (scripts/blocker-ubo-scriptlets.mjs)
-#   local-rules.txt, psl/*.bin, licenses/
+#   local-rules.txt, psl/*.bin, standins/ (Firefox's shims), licenses/
 # and ThirdParty/filters/conversion-report.json. Heavy (~1–2 GB peak while
 # converting and compiling): run it on its own.
 set -euo pipefail
@@ -46,6 +46,9 @@ cp "$TP/swift-psl/data/common.bin" "$TP/swift-psl/data/negated.bin" "$TP/swift-p
 cp "$TP/filters/local-rules.txt" "$OUT/local-rules.txt"
 # Brave's debounce rules (tracking redirectors skipped on navigation; BlockerKit's Debouncer).
 cp "$TP/filters/brave-debounce.json" "$OUT/debounce.json"
+# Stand-ins kept as files (MPL-2.0, unmodified): Firefox's SmartBlock shims (StandIn in BlockerKit).
+mkdir -p "$OUT/standins"
+cp "$TP/FirefoxShims/optimizely.js" "$OUT/standins/optimizely.js"
 cp "$TP/filters/LICENSE-AdGuardFilters-GPL-3.0.txt" "$TP/filters/LICENSE-Hufilter-CC-BY-4.0.txt" \
    "$TP/filters/LICENSE-Brave-adblock-lists-MPL-2.0.txt" "$OUT/licenses/"
 cp "$TP/filters/LICENSE-EasyList-GPL-3.0.txt" "$OUT/licenses/" 2>/dev/null || true
@@ -57,6 +60,7 @@ cp "$TP/swift-psl/LICENSE" "$OUT/licenses/swift-psl-MIT.txt"
 cp "$TP/Sparkle/LICENSE" "$OUT/licenses/Sparkle-MIT.txt"
 cp "$TP/swift-psl/LICENSE-PublicSuffixList-data-MPL-2.0.txt" "$OUT/licenses/Public-Suffix-List-MPL-2.0.txt"
 cp "$TP/PunycodeSwift/LICENSE" "$OUT/licenses/PunycodeSwift-MIT.txt"
+cp "$TP/FirefoxShims/LICENSE" "$OUT/licenses/Firefox-shims-MPL-2.0.txt"
 cp "$TP/NOTICE.md" "$OUT/licenses/NOTICE.md" 2>/dev/null || true
 cp "$TP/filters/NOTICE.md" "$OUT/licenses/FILTERS-NOTICE.md" 2>/dev/null || true
 

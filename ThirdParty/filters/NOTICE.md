@@ -3,8 +3,8 @@
 `sources/` holds unmodified snapshots of the lists in BlockerKit's catalog
 (`FilterCatalog` in `Sources/BlockerKit/FilterUpdater.swift`), fetched with
 `bash scripts/blocker-build-data.sh --fetch`. `sources/SOURCES.json` records the
-fetch date, URL, version and SHA-256 of each. The same lists are downloaded again
-by the app about once a day (conditional GETs).
+fetch date, URL, version and SHA-256 of each. The app checks for updates to these
+lists hourly in the background (conditional GETs).
 
 | File | List | Source | License |
 |---|---|---|---|

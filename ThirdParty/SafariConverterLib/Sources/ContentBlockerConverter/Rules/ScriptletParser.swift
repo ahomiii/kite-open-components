@@ -26,6 +26,10 @@ public enum ScriptletParser {
         // Without the scriptlet prefix the string looks like:
         // "scriptletname", "arg1", "arg2", etc
         let utf8 = cosmeticRuleContent.utf8
+        // Kite: "//scriptlet(" with nothing after it would make the range below reversed (a trap).
+        if utf8.count <= SCRIPTLET_MASK_LEN {
+            throw SyntaxError.invalidRule(message: "Invalid scriptlet params")
+        }
         let argumentsStrIndex = utf8.index(utf8.startIndex, offsetBy: SCRIPTLET_MASK_LEN)
         // Do not include the last character as it's a bracket.
         let argumentsEndIndex = utf8.index(utf8.endIndex, offsetBy: -1)

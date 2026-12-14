@@ -38,5 +38,12 @@
     "source": "https://github.com/gorhill/uBlock/tree/107ff911f2c091fb38ef9b3d3c7e84e2d0eb18fa",
     "license": "GPL-3.0",
     "note": "src/js/resources only (the builtin scriptlets), packed by scripts/blocker-ubo-scriptlets.mjs"
+  },
+  "FirefoxShims": {
+    "revision": "e794f72712e60610a95988e4dd3faf7c86b12d39",
+    "lastChanged": "405269d9c0991f32b582501d865e5ae0052d9c26",
+    "source": "https://github.com/mozilla-firefox/firefox/blob/e794f72712e60610a95988e4dd3faf7c86b12d39/browser/extensions/webcompat/shims/optimizely.js",
+    "license": "MPL-2.0",
+    "note": "browser/extensions/webcompat/shims/optimizely.js only, unmodified (Firefox's SmartBlock shim for Optimizely, bug 1714431); BlockerKit's optimizely.js stand-in"
   }
 }

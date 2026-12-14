@@ -10,7 +10,8 @@ mkdir -p "$cache"
 cache=$(cd "$cache" && pwd)
 archs=$(lipo -archs "$app/Contents/MacOS/Kite")
 runner="$(cd "$(dirname "$0")" && pwd)/video-quickjs.c"
-key="$(cat "$0" "$runner" | shasum -a 256 | cut -c1-16)-${archs// /-}"
+thinner="$(cd "$(dirname "$0")" && pwd)/thin-archs.py"
+key="$(cat "$0" "$runner" "$thinner" | shasum -a 256 | cut -c1-16)-${archs// /-}"
 # Upstream makefiles require a source path without spaces. Keep publication
 # on the cache volume so two simultaneous builds can atomically pick a winner.
 stage=$(mktemp -d /tmp/kite-video-build.XXXXXXXX)
@@ -39,6 +40,9 @@ if [ ! -d "$cache/$key" ]; then
   ln -s Versions/Current/Python "$py/Python"
   ln -s Versions/Current/Resources "$py/Resources"
   ln -s Python.framework/Python "$tools/_internal/Python"
+  # yt-dlp's onedir bundle is universal2 (launcher + ~100 Python libraries, ~35 MB per foreign slice):
+  # keep only Kite's architecture, so the Apple Silicon app has no Intel code and the Intel app no arm64.
+  python3 -I "$thinner" "$tools" $archs
   tar -xf "$stage/ffmpeg.tar.xz" -C "$stage"
   src="$stage/ffmpeg-9.1"
   cp "$stage/lame-3.100/COPYING" "$tools/LAME-LICENSE.txt"
@@ -91,7 +95,20 @@ except OSError:
 fi
 dest="$app/Contents/Resources/VideoTools"
 ditto "$cache/$key" "$dest"
-sign() { codesign --force --sign "$identity" ${sign_opts[@]+"${sign_opts[@]}"} "$1"; }
+# Python 3.14 loads libffi callbacks on import, which can hang the signed
+# Intel helper (CPython #160627). yt-dlp works without this optional module.
+# Leave curl_cffi and its separate backend intact.
+if [ "$archs" = x86_64 ]; then
+  rm -f "$dest"/_internal/python3.14/lib-dynload/_ctypes.cpython-314-darwin.so
+fi
+sign() {
+  local attempt
+  for attempt in 1 2 3 4; do
+    codesign --force --sign "$identity" ${sign_opts[@]+"${sign_opts[@]}"} "$1" && return 0
+    sleep "$attempt"
+  done
+  return 1
+}
 sign_opts=("$@")
 while IFS= read -r -d '' bin; do sign "$bin"; done < <(find "$dest" -type f \( -name '*.so' -o -name '*.dylib' \) -print0)
 sign "$dest/_internal/Python.framework"
@@ -105,4 +122,7 @@ PLIST
 codesign --force --sign "$identity" ${sign_opts[@]+"${sign_opts[@]}"} --entitlements "$qjs_entitlements" "$dest/qjs"
 # Library validation requires a real signing team. Local ad hoc builds have none.
 if [ "$identity" = - ]; then codesign --force --sign - "$dest/yt-dlp"; else sign "$dest/yt-dlp"; fi
-"$dest/yt-dlp" --ignore-config --no-plugin-dirs --version
+python3 -I - "$dest/yt-dlp" <<'PYHELPER'
+import subprocess, sys
+subprocess.run([sys.argv[1], "--ignore-config", "--no-plugin-dirs", "--version"], timeout=60, check=True)
+PYHELPER

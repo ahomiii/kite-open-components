@@ -25,13 +25,13 @@
         "local"
       ],
       "parameterRules" : 145,
-      "redirectRules" : 825,
-      "safariRules" : 296590,
+      "redirectRules" : 826,
+      "safariRules" : 296593,
       "shards" : [
-        137899,
-        48379,
+        137900,
+        48380,
         145,
-        110167
+        110168
       ],
       "sourceRules" : 335081,
       "unsupportedRules" : 1458

@@ -7,7 +7,7 @@ used by Kite and were left out) and modified for Kite. Licensed under the GPL-3.
 (`LICENSE`). Kite uses it only inside the separate program `kite-filter-tool`.
 
 The complete changes are in `kite-modifications.patch` (unified diff of `Sources/`
-against the upstream revision). Staged for Kite 0.1.9 on 2026-12-07.
+against the upstream revision). Staged for Kite 1.0.0 on 2026-12-14.
 
 ## Changes
 
@@ -30,7 +30,9 @@ against the upstream revision). Staged for Kite 0.1.9 on 2026-12-07.
 - `Sources/ContentBlockerConverter/Compiler/Compiler.swift`: 2026-11-29
 - `Sources/ContentBlockerConverter/ContentBlockerConverter.swift`: 2026-11-29
 - `Sources/ContentBlockerConverter/ConversionResult.swift`: 2026-11-29
+- `Sources/ContentBlockerConverter/Rules/CosmeticRule.swift`: 2026-12-08
 - `Sources/ContentBlockerConverter/Rules/NetworkRule.swift`: 2026-12-01
+- `Sources/ContentBlockerConverter/Rules/ScriptletParser.swift`: 2026-12-08
 - `Sources/FilterEngine/FilterEngine.swift`: 2026-12-03
 - `Sources/FilterEngine/FilterEngineSerialization.swift`: 2026-11-30
 - `Sources/FilterEngine/Utils/ByteArrayTrie.swift`: 2026-11-30
