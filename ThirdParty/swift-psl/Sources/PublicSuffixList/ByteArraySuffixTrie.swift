@@ -50,6 +50,11 @@ public class ByteArraySuffixTrie {
     /// The raw byte array that holds all trie nodes.
     private var storage: [UInt8] = []
 
+    // BlockerKit patch: a trie read from a file stays in it. The data is memory-mapped
+    // (`PublicSuffixList.loadResource`); upstream copies it into `storage`, 0.5 MB of heap.
+    /// The serialized trie this one reads, instead of `storage`.
+    private var serialized: Data?
+
     /// The offset of the root node in `storage`.
     private var rootOffset: UInt32 = 0
 
@@ -66,8 +71,7 @@ public class ByteArraySuffixTrie {
 
     /// Initialize from existing `Data` (deserialize).
     public init(from data: Data) {
-        // Just copy the bytes into storage
-        self.storage = [UInt8](data)
+        self.serialized = data
         // The root node is at offset 0
         self.rootOffset = 0
     }
@@ -76,12 +80,12 @@ public class ByteArraySuffixTrie {
 
     /// Returns the number of underlying bytes.
     public var count: Int {
-        return storage.count
+        return serialized?.count ?? storage.count
     }
 
     /// Write to `Data`.
     public func write() -> Data {
-        return Data(storage)
+        return serialized ?? Data(storage)
     }
 
     // MARK: - Find Longest Suffix
@@ -92,66 +96,71 @@ public class ByteArraySuffixTrie {
     /// - Parameter string: The string to search for a suffix in.
     /// - Returns: A tuple containing the longest matching suffix and its associated value, or nil if no match is found.
     public func findLongestSuffix(in string: String) -> (String, UInt8)? {
+        if let serialized {
+            return serialized.withUnsafeBytes { findLongestSuffix(in: string, buffer: $0) }
+        }
+        return storage.withUnsafeBytes { findLongestSuffix(in: string, buffer: $0) }
+    }
+
+    private func findLongestSuffix(in string: String, buffer: UnsafeRawBufferPointer) -> (String, UInt8)? {
         // Using UnsafeRawBufferPointer as it avoids spending time on bound checks
         // when accessing array elements. The trie structure is fixed and controlled
         // internally so we can do it safely.
-        return storage.withUnsafeBytes { buffer -> (String, UInt8)? in
-            let utf8 = string.utf8
+        let utf8 = string.utf8
 
-            // Edge case: if the string is empty
-            if utf8.isEmpty {
-                if isEndOfSuffix(buffer: buffer, nodeOffset: rootOffset) {
-                    return ("", getValue(buffer: buffer, nodeOffset: rootOffset))
-                }
-                return nil
+        // Edge case: if the string is empty
+        if utf8.isEmpty {
+            if isEndOfSuffix(buffer: buffer, nodeOffset: rootOffset) {
+                return ("", getValue(buffer: buffer, nodeOffset: rootOffset))
             }
-
-            var currentNodeOffset = rootOffset
-            // Keep track of how many characters from the end matched a valid suffix so far
-            var bestMatchLength = -1
-            var bestMatchValue: UInt8 = 0
-
-            // We'll just count how many characters we've processed from the end
-            var count = 0
-
-            var i = utf8.endIndex
-            // Walk backward over the string. Each iteration is one character in reverse.
-            while i > utf8.startIndex {
-                utf8.formIndex(before: &i)
-                let byte = utf8[i]
-
-                // If there's a child that matches this reversed character,
-                // move down one step in the trie
-                guard
-                    let nextNodeOffset = findChildOffset(
-                        buffer: buffer,
-                        parentOffset: currentNodeOffset,
-                        char: byte
-                    )
-                else {
-                    break  // no further match possible
-                }
-                currentNodeOffset = nextNodeOffset
-                count += 1
-
-                // If we've hit a valid suffix end, record the number of matched chars and the value
-                if isEndOfSuffix(buffer: buffer, nodeOffset: currentNodeOffset) {
-                    bestMatchLength = count
-                    bestMatchValue = getValue(buffer: buffer, nodeOffset: currentNodeOffset)
-                }
-            }
-
-            // If we never found any valid match, return nil
-            if bestMatchLength == -1 {
-                return nil
-            }
-
-            // bestMatchLength is how many characters from the end are matched.
-            // So we extract that portion from the original string.
-            let start = utf8.index(string.endIndex, offsetBy: -bestMatchLength)
-
-            return (String(string[start..<string.endIndex]), bestMatchValue)
+            return nil
         }
+
+        var currentNodeOffset = rootOffset
+        // Keep track of how many characters from the end matched a valid suffix so far
+        var bestMatchLength = -1
+        var bestMatchValue: UInt8 = 0
+
+        // We'll just count how many characters we've processed from the end
+        var count = 0
+
+        var i = utf8.endIndex
+        // Walk backward over the string. Each iteration is one character in reverse.
+        while i > utf8.startIndex {
+            utf8.formIndex(before: &i)
+            let byte = utf8[i]
+
+            // If there's a child that matches this reversed character,
+            // move down one step in the trie
+            guard
+                let nextNodeOffset = findChildOffset(
+                    buffer: buffer,
+                    parentOffset: currentNodeOffset,
+                    char: byte
+                )
+            else {
+                break  // no further match possible
+            }
+            currentNodeOffset = nextNodeOffset
+            count += 1
+
+            // If we've hit a valid suffix end, record the number of matched chars and the value
+            if isEndOfSuffix(buffer: buffer, nodeOffset: currentNodeOffset) {
+                bestMatchLength = count
+                bestMatchValue = getValue(buffer: buffer, nodeOffset: currentNodeOffset)
+            }
+        }
+
+        // If we never found any valid match, return nil
+        if bestMatchLength == -1 {
+            return nil
+        }
+
+        // bestMatchLength is how many characters from the end are matched.
+        // So we extract that portion from the original string.
+        let start = utf8.index(string.endIndex, offsetBy: -bestMatchLength)
+
+        return (String(string[start..<string.endIndex]), bestMatchValue)
     }
 }
 

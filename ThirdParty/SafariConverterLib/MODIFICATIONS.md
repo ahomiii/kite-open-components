@@ -7,7 +7,7 @@ used by Kite and were left out) and modified for Kite. Licensed under the GPL-3.
 (`LICENSE`). Kite uses it only inside the separate program `kite-filter-tool`.
 
 The complete changes are in `kite-modifications.patch` (unified diff of `Sources/`
-against the upstream revision). Staged for Kite 1.0.0 on 2026-12-14.
+against the upstream revision). Staged for Kite 1.0.1 on 2026-12-19.
 
 ## Changes
 

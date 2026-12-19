@@ -13,6 +13,7 @@
 #   manifest.json                 format 2: lists, hashes, rule counts, build date
 #   native-<component>-<n>.json.lzma  WebKit content rule lists (each <= 150k rules,
 #                                 every one verified to compile in WebKit)
+#   starter-ads.json.lzma         what blocks while those compile for the first time (StarterList)
 #   popup-<component>-<n>.json.lzma   their popup rules (shouldAllowPopup)
 #   advanced.txt.lzma, advanced-cookies.txt.lzma  scriptlet / extended CSS rules
 #   scriptlets.json.lzma, extended-css.js.lzma    AdGuard Scriptlets, ExtendedCss

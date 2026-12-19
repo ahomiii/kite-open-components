@@ -1,6 +1,6 @@
 diff -ruN a/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift b/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift
---- a/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift	2026-12-19 12:10:57
 @@ -160,13 +160,32 @@
          var baseTrigger = BlockerEntry.Trigger(urlFilter: urlFilter)
  
@@ -53,8 +53,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Compiler/BlockerEntryFactory.swift b
  
          if !types.isEmpty {
 diff -ruN a/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift b/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift
---- a/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift	2026-12-19 12:10:57
 @@ -16,6 +16,9 @@
      /// Example: `##.banner`
      var cssBlockingWide: [BlockerEntry] = []
@@ -66,8 +66,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Compiler/CompilationResult.swift b/S
      ///
      /// Example: `~example.org##.banner`
 diff -ruN a/Sources/ContentBlockerConverter/Compiler/Compiler.swift b/Sources/ContentBlockerConverter/Compiler/Compiler.swift
---- a/Sources/ContentBlockerConverter/Compiler/Compiler.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Compiler/Compiler.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Compiler/Compiler.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Compiler/Compiler.swift	2026-12-19 12:10:57
 @@ -20,6 +20,9 @@
  
      /// Compiles the list of AdGuard rules into an intermediate compilation result object
@@ -134,8 +134,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Compiler/Compiler.swift b/Sources/Co
          var cssBlockingDomainSensitive: [BlockerEntry]
          var cssBlockingGenericDomainSensitive: [BlockerEntry]
 diff -ruN a/Sources/ContentBlockerConverter/ContentBlockerConverter.swift b/Sources/ContentBlockerConverter/ContentBlockerConverter.swift
---- a/Sources/ContentBlockerConverter/ContentBlockerConverter.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/ContentBlockerConverter.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/ContentBlockerConverter.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/ContentBlockerConverter.swift	2026-12-19 12:10:57
 @@ -14,6 +14,11 @@
      ///   - maxJsonSizeBytes: maximum size for the rules JSON. Due to iOS bug we
      ///     have to limit that size. Read more about the bug in
@@ -200,8 +200,8 @@ diff -ruN a/Sources/ContentBlockerConverter/ContentBlockerConverter.swift b/Sour
          Logger.log("(ContentBlockerConverter) - Compilation result: \(conversionResult)")
  
 diff -ruN a/Sources/ContentBlockerConverter/ConversionResult.swift b/Sources/ContentBlockerConverter/ConversionResult.swift
---- a/Sources/ContentBlockerConverter/ConversionResult.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/ConversionResult.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/ConversionResult.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/ConversionResult.swift	2026-12-19 12:10:57
 @@ -53,6 +53,15 @@
      /// AdGuard rules that need to be interpreted by web extension (or app extension).
      public let advancedRulesText: String?
@@ -219,8 +219,8 @@ diff -ruN a/Sources/ContentBlockerConverter/ConversionResult.swift b/Sources/Con
      public var description: String {
          return """
 diff -ruN a/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift b/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift
---- a/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift	2026-12-19 12:10:57
 @@ -300,13 +300,15 @@
      ///
      /// - Returns: what's left of the domains string or nil if the rule only has cosmetic options.
@@ -243,8 +243,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Rules/CosmeticRule.swift b/Sources/C
  
          let optionsString = String(domains[startIndex..<endIndex])
 diff -ruN a/Sources/ContentBlockerConverter/Rules/NetworkRule.swift b/Sources/ContentBlockerConverter/Rules/NetworkRule.swift
---- a/Sources/ContentBlockerConverter/Rules/NetworkRule.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Rules/NetworkRule.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Rules/NetworkRule.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Rules/NetworkRule.swift	2026-12-19 12:10:57
 @@ -130,6 +130,16 @@
              return false
          }
@@ -278,8 +278,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Rules/NetworkRule.swift b/Sources/Co
              }
          }
 diff -ruN a/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift b/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift
---- a/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift	2026-12-14 12:48:08
-+++ b/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift	2026-12-14 12:48:08
+--- a/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift	2026-12-19 12:10:57
++++ b/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift	2026-12-19 12:10:57
 @@ -26,6 +26,10 @@
          // Without the scriptlet prefix the string looks like:
          // "scriptletname", "arg1", "arg2", etc
@@ -292,8 +292,8 @@ diff -ruN a/Sources/ContentBlockerConverter/Rules/ScriptletParser.swift b/Source
          // Do not include the last character as it's a bracket.
          let argumentsEndIndex = utf8.index(utf8.endIndex, offsetBy: -1)
 diff -ruN a/Sources/FilterEngine/FilterEngine.swift b/Sources/FilterEngine/FilterEngine.swift
---- a/Sources/FilterEngine/FilterEngine.swift	2026-12-14 12:48:08
-+++ b/Sources/FilterEngine/FilterEngine.swift	2026-12-14 12:48:08
+--- a/Sources/FilterEngine/FilterEngine.swift	2026-12-19 12:10:57
++++ b/Sources/FilterEngine/FilterEngine.swift	2026-12-19 12:10:57
 @@ -134,6 +134,18 @@
          return filterMatchResult(result: res)
      }
@@ -314,8 +314,8 @@ diff -ruN a/Sources/FilterEngine/FilterEngine.swift b/Sources/FilterEngine/Filte
      /// that are disabled by network rule or negated.
      private func filterMatchResult(result: MatchResult) -> [FilterRule] {
 diff -ruN a/Sources/FilterEngine/FilterEngineSerialization.swift b/Sources/FilterEngine/FilterEngineSerialization.swift
---- a/Sources/FilterEngine/FilterEngineSerialization.swift	2026-12-14 12:48:08
-+++ b/Sources/FilterEngine/FilterEngineSerialization.swift	2026-12-14 12:48:08
+--- a/Sources/FilterEngine/FilterEngineSerialization.swift	2026-12-19 12:10:57
++++ b/Sources/FilterEngine/FilterEngineSerialization.swift	2026-12-19 12:10:57
 @@ -66,7 +66,8 @@
      static func readTries(
          from indexFileURL: URL
@@ -338,8 +338,8 @@ diff -ruN a/Sources/FilterEngine/FilterEngineSerialization.swift b/Sources/Filte
          return SerializedData(
              domainTrie: domainTrie,
 diff -ruN a/Sources/FilterEngine/Utils/ByteArrayTrie.swift b/Sources/FilterEngine/Utils/ByteArrayTrie.swift
---- a/Sources/FilterEngine/Utils/ByteArrayTrie.swift	2026-12-14 12:48:08
-+++ b/Sources/FilterEngine/Utils/ByteArrayTrie.swift	2026-12-14 12:48:08
+--- a/Sources/FilterEngine/Utils/ByteArrayTrie.swift	2026-12-19 12:10:57
++++ b/Sources/FilterEngine/Utils/ByteArrayTrie.swift	2026-12-19 12:10:57
 @@ -54,6 +54,10 @@
      /// The raw byte array that holds all trie nodes.
      private var storage: [UInt8] = []

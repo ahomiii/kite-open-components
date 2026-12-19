@@ -27,6 +27,7 @@ swift-argument-parser (only used by the converter's CLI) is intentionally not ve
   `.app` assembled outside Xcode and would `fatalError`. It reads them, memory-mapped,
   from `PublicSuffixList.resourceDirectory` (set by BlockerKit) or
   `Bundle.main/Contents/Resources/Blocker/psl/`. The `.bin` files moved to `swift-psl/data/`.
+  `ByteArraySuffixTrie` reads a trie in the mapped file instead of copying it into memory.
 - **SafariConverterLib**: ClamBlock's vendored copy (which already carries the
   `native-popup-resource-type-with-document-fallback` patch) plus `max-rules-override`:
   `convertArray(..., maxRules:)` lets BlockerKit take more than 150,000 rules and shard
